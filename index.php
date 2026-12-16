@@ -260,6 +260,7 @@ require __DIR__ . '/includes/header.php';
 
 <script>
 (function () {
+    // Ambil daftar ruangan dari view v_status_ruangan_hari_ini untuk filter langsung di browser
     const roomsData  = <?= json_encode($roomsPayload, JSON_UNESCAPED_UNICODE) ?>;
     const isLoggedIn = <?= is_logged_in() ? 'true' : 'false' ?>;
     const canBook    = <?= $canBook ? 'true' : 'false' ?>;
@@ -306,6 +307,7 @@ require __DIR__ . '/includes/header.php';
         return 'badge-danger';
     }
 
+    // Saring daftar ruangan secara instan tanpa memuat ulang halaman
     function getFilteredRooms() {
         const kw = elSearch.value.trim().toLowerCase();
         const gd = elGedung.value;
@@ -322,6 +324,7 @@ require __DIR__ . '/includes/header.php';
         });
     }
 
+    // Tampilkan detail kapasitas, fasilitas tetap, dan tombol pinjam pada panel inspektor kiri
     function renderInspector(room) {
         if (!room) return;
         selectedRoomId = room.id_ruangan;

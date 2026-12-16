@@ -241,11 +241,13 @@ require __DIR__ . '/../includes/header.php';
     const elAlert     = document.getElementById('formAlert');
     const elBtnSubmit = document.getElementById('btnSubmit');
 
+    // Cek apakah kategori kegiatan yang dipilih adalah acara Himpunan / Ormawa
     function isDocRequired() {
         const opt = elKat.options[elKat.selectedIndex];
         return Boolean(opt && opt.getAttribute('data-is-himpunan') === '1');
     }
 
+    // Tampilkan kolom upload hanya untuk acara Himpunan/Ormawa, sembunyikan & reset untuk kategori lain
     function updateDocRequirementUI() {
         const showUpload = isDocRequired();
         elDokGroup.style.display = showUpload ? 'block' : 'none';
@@ -264,6 +266,7 @@ require __DIR__ . '/../includes/header.php';
     elKat.addEventListener('change', updateDocRequirementUI);
     updateDocRequirementUI();
 
+    // Kirim form secara asynchronous (FormData) agar file PDF/gambar ikut terkirim tanpa reload penuh
     form.addEventListener('submit', async function (e) {
         e.preventDefault();
         elAlert.style.display = 'none';

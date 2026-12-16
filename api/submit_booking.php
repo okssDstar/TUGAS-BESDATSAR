@@ -133,7 +133,7 @@ if (is_array($rawFasilitas)) {
 }
 
 // Aturan Bisnis Wajib Dokumen:
-// Hanya ditampilkan dan diwajibkan untuk pengajuan acara Himpunan / Ormawa
+// Kolom unggah berkas hanya tampil & wajib diisi apabila kategori yang dipilih adalah acara Himpunan / Ormawa
 $isWajibDokumen = (
     stripos((string) $katRow['nama_kategori_kegiatan'], 'Ormawa') !== false ||
     stripos((string) $katRow['nama_kategori_kegiatan'], 'Himpunan') !== false
@@ -168,7 +168,8 @@ if ($hasUpload) {
         exit;
     }
 
-    // Validasi MIME type aktual menggunakan finfo
+    // Validasi tipe file asli (MIME type) agar file berbahaya tidak bisa disamarkan sebagai PDF/gambar
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
     $finfo = new finfo(FILEINFO_MIME_TYPE);
     $mimeType = $finfo->file($uploadedFile['tmp_name']);
     $allowedMimes = [
@@ -209,11 +210,12 @@ if ($hasUpload) {
     ];
 }
 
-// Mulai transaksi database ACID
+// Mulai transaksi database ACID (jika satu langkah gagal/bentrok, semua dibatalkan otomatis)
 try {
     $pdo->beginTransaction();
 
-    // Cek bentrok setiap slot via Stored Procedure sp_cek_bentrok_ruangan
+    // Panggil Stored Procedure sp_cek_bentrok_ruangan untuk tiap slot yang dipilih
+    // closeCursor() wajib dipanggil setelah CALL agar query SELECT @p_is_bentrok berikutnya tidak error
     $stmtSp = $pdo->prepare('CALL sp_cek_bentrok_ruangan(:id_ruangan, :tanggal, :id_slot, @p_is_bentrok)');
     $bentrokSlots = [];
 
@@ -232,6 +234,7 @@ try {
         }
     }
 
+    // Jika ditemukan minimal 1 slot bentrok, batalkan transaksi & hapus berkas yang terlanjur diunggah
     if (!empty($bentrokSlots)) {
         $pdo->rollBack();
         if ($destAbsPath !== null && file_exists($destAbsPath)) {

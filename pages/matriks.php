@@ -2,31 +2,33 @@
 /**
  * File        : pages/matriks.php
  * Sistem      : MInjemPA — Manajemen & Peminjaman Ruangan FPMIPA UPI
- * Deskripsi   : Halaman Matriks Ketersediaan Ruangan visual interaktif bergaya
- *               seat-map dengan pemilihan multi-slot, filter instan, modal detail
- *               ruangan & fasilitas tetap, serta feedback toast.
+ * Deskripsi   : Halaman Matriks Ketersediaan Ruangan visual interaktif.
+ *               Slot waktu disusun menurun (grid 4 kolom x 2 baris per ruangan)
+ *               agar seluruh slot langsung terlihat tanpa perlu scroll horizontal.
  */
 
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/auth.php';
-require_login();
+require_login(); // Wajib login agar hanya civitas/admin yang bisa mengakses matriks
 
 $pageTitle  = 'Matriks Ketersediaan Ruangan';
 $useSidebar = true;
 
 $pdo     = getPDO();
 $role    = current_role();
+// Hanya Mahasiswa/Ormawa, Dosen, dan Admin Sarpras yang memiliki tombol pinjam
 $canBook = in_array($role, [ROLE_MAHASISWA, ROLE_DOSEN, ROLE_ADMIN], true);
 $today   = date('Y-m-d');
 
+// Ambil daftar gedung utama (tanpa Lab-Sains & Pusat Ormawa) dan kategori untuk dropdown filter
 $gedungList   = $pdo->query("SELECT kode_gedung, nama_gedung FROM gedung WHERE kode_gedung NOT IN ('LAB-SAINS', 'PKO-MIPA') ORDER BY kode_gedung ASC")->fetchAll();
 $kategoriList = $pdo->query('SELECT id_kategori_ruangan, nama_kategori FROM kategori_ruangan ORDER BY nama_kategori ASC')->fetchAll();
 
 require __DIR__ . '/../includes/header.php';
 ?>
 
-<!-- Step Bar bergaya Referensi -->
+<!-- Bilah Tahapan Pengajuan (tanpa angka) -->
 <div class="step-bar">
     <div class="step-item active">
         <span>Pilih Ruangan &amp; Slot</span>
@@ -39,7 +41,7 @@ require __DIR__ . '/../includes/header.php';
     </div>
 </div>
 
-<!-- Filter Bar -->
+<!-- Bilah Filter Matriks (Tanggal, Lokasi, Kategori, dan Pencarian Cepat) -->
 <div class="card">
     <div class="card-body" style="padding: 16px 20px;">
         <form id="filterForm" class="matriks-filters" onsubmit="return false;">
@@ -69,77 +71,83 @@ require __DIR__ . '/../includes/header.php';
                 <label for="filterKeyword" class="form-label">Cari Cepat Ruang</label>
                 <input type="text" id="filterKeyword" class="form-control" placeholder="Kode ruang (misal: C-102)...">
             </div>
-            <div style="display: flex; align-items: flex-end; gap: 8px;">
+            <div style="display: flex; align-items: flex-end;">
                 <button type="button" id="btnReset" class="btn btn-outline" style="width: 100%;">Reset Hari Ini</button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- 3-Kolom Workspace -->
-<div class="seatmap-workspace">
-    <!-- Kolom Kiri: Daftar Slot Terpilih (untuk Multi-Sesi) -->
-    <aside class="seatmap-left-panel">
-        <div class="panel-head">
-            <h2 class="panel-head-title">Slot Terpilih</h2>
-            <span class="badge badge-info" id="selRoomBadge">Belum ada</span>
+<!-- Tata Letak 2 Kolom: Panel Ringkasan Kiri + Matriks Grid Menurun di Kanan (Tanpa Scroll Horizontal) -->
+<div class="matriks-workspace">
+    <!-- Kolom Kiri: Info Tanggal, Daftar Slot Terpilih, & Legenda Warna -->
+    <aside class="matriks-side-stack">
+        <!-- Kartu Tanggal & Jumlah Ruangan -->
+        <div class="seatmap-right-panel">
+            <div class="meta-block" style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                <div>
+                    <div class="meta-eyebrow">Tanggal Dipilih</div>
+                    <div style="font-size: 15px; font-weight: 700; color: var(--text-primary);" id="metaDayName">-</div>
+                    <div style="font-size: 12px; color: var(--text-muted);" id="matriksCount">- ruangan</div>
+                </div>
+                <div class="meta-date-box" style="margin-top: 0;">
+                    <span class="meta-day-num" id="metaDayNum"><?= date('d') ?></span>
+                    <span class="meta-day-month" id="metaMonthYear"><?= date('M Y') ?></span>
+                </div>
+            </div>
         </div>
-        <div class="panel-inner">
-            <div id="selectionList" class="selection-list">
-                <p style="margin: 0; color: var(--text-muted); font-size: 12.5px;">
-                    Klik sel berwarna <strong>Hijau</strong> pada matriks untuk memeriksa detail ruangan atau menambahkan beberapa slot waktu sekaligus.
-                </p>
-            </div>
 
-            <div class="selection-summary-total">
-                <span>Total Sesi</span>
-                <strong id="selTotalCount">0 Sesi</strong>
+        <!-- Panel Pilihan Multi-Sesi -->
+        <div class="seatmap-left-panel">
+            <div class="panel-head">
+                <h2 class="panel-head-title">Slot Terpilih</h2>
+                <span class="badge badge-neutral" id="selRoomBadge">Belum ada</span>
             </div>
+            <div class="panel-inner">
+                <div id="selectionList" class="selection-list">
+                    <p style="margin: 0; color: var(--text-muted); font-size: 12.5px;">
+                        Klik sel berwarna <strong>Hijau</strong> pada daftar ruangan untuk melihat detail atau memilih beberapa slot waktu sekaligus.
+                    </p>
+                </div>
 
-            <div class="selection-actions">
-                <button type="button" id="btnClearSelection" class="btn btn-outline btn-sm" disabled>Batal</button>
-                <a href="#" id="btnProceedBooking" class="btn btn-primary btn-sm" style="pointer-events: none; opacity: 0.5;">Lanjut</a>
+                <div class="selection-summary-total">
+                    <span>Total Sesi</span>
+                    <strong id="selTotalCount">0 Sesi</strong>
+                </div>
+
+                <div class="selection-actions">
+                    <button type="button" id="btnClearSelection" class="btn btn-outline btn-sm" disabled>Batal</button>
+                    <a href="#" id="btnProceedBooking" class="btn btn-primary btn-sm" style="pointer-events: none; opacity: 0.5;">Lanjut</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Legenda Warna Status -->
+        <div class="seatmap-right-panel">
+            <div class="meta-block">
+                <div class="meta-eyebrow">Legenda Status</div>
+                <div style="display: flex; flex-direction: column; gap: 7px; margin-top: 8px; font-size: 12px;">
+                    <span class="legend-item"><span class="legend-dot cell-available"></span> Kosong / Tersedia</span>
+                    <span class="legend-item"><span class="legend-dot cell-selected"></span> Terpilih Anda</span>
+                    <span class="legend-item"><span class="legend-dot cell-jadwal"></span> Jadwal Kuliah Tetap</span>
+                    <span class="legend-item"><span class="legend-dot cell-booked"></span> Booking Disetujui</span>
+                    <span class="legend-item"><span class="legend-dot cell-unavailable"></span> Maintenance / Tutup</span>
+                </div>
             </div>
         </div>
     </aside>
 
-    <!-- Kolom Tengah: Matriks Grid Visual -->
+    <!-- Kolom Utama: Matriks Ruangan & Slot Menurun (Zero Horizontal Scroll) -->
     <section class="seatmap-center-panel" style="min-width: 0;">
         <div class="map-stage-bar" id="matriksHeading">
             Memuat Matriks Ketersediaan...
         </div>
-        <div class="table-responsive" id="matriksContainer">
+        <div id="matriksContainer">
             <div style="padding: 36px; text-align: center; color: var(--text-muted);">
                 Sedang memuat data matriks ketersediaan ruangan...
             </div>
         </div>
     </section>
-
-    <!-- Kolom Kanan: Metadata Tanggal & Legenda -->
-    <aside class="seatmap-right-panel">
-        <div class="meta-block">
-            <div class="meta-eyebrow">Tanggal Dipilih</div>
-            <div class="meta-date-box">
-                <span class="meta-day-num" id="metaDayNum"><?= date('d') ?></span>
-                <span class="meta-day-month" id="metaMonthYear"><?= date('M Y') ?></span>
-            </div>
-            <div style="font-size: 12.5px; font-weight: 700; color: var(--text-primary); margin-top: 6px;" id="metaDayName">-</div>
-        </div>
-        <div class="meta-block">
-            <div class="meta-eyebrow">Ruangan</div>
-            <div class="meta-value" id="matriksCount">- ruangan</div>
-        </div>
-        <div class="meta-block">
-            <div class="meta-eyebrow">Legenda Status</div>
-            <div style="display: flex; flex-direction: column; gap: 7px; margin-top: 6px; font-size: 12px;">
-                <span class="legend-item"><span class="legend-dot cell-available"></span> Kosong / Tersedia</span>
-                <span class="legend-item"><span class="legend-dot cell-selected"></span> Terpilih Anda</span>
-                <span class="legend-item"><span class="legend-dot cell-jadwal"></span> Jadwal Kuliah Tetap</span>
-                <span class="legend-item"><span class="legend-dot cell-booked"></span> Booking Disetujui</span>
-                <span class="legend-item"><span class="legend-dot cell-unavailable"></span> Maintenance / Tutup</span>
-            </div>
-        </div>
-    </aside>
 </div>
 
 <!-- Modal Detail Ruangan & Slot -->
@@ -160,12 +168,14 @@ require __DIR__ . '/../includes/header.php';
 
 <script>
 (function () {
+    // Konfigurasi endpoint API dan URL tujuan form booking
     const apiUrl      = <?= json_encode(base_url('api/get_matriks.php')) ?>;
     const bookingUrl  = <?= json_encode(base_url('pages/booking_form.php')) ?>;
     const canBook     = <?= $canBook ? 'true' : 'false' ?>;
     const todayStr    = <?= json_encode($today) ?>;
     const bulanIndo   = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
 
+    // Referensi elemen DOM filter & panel informasi
     const elTanggal   = document.getElementById('filterTanggal');
     const elGedung    = document.getElementById('filterGedung');
     const elKategori  = document.getElementById('filterKategori');
@@ -191,17 +201,20 @@ require __DIR__ . '/../includes/header.php';
     const elModalTog  = document.getElementById('modalToggleSlotBtn');
     const elModalBook = document.getElementById('modalBookBtn');
 
+    // State data matriks dan slot yang sedang dipilih pengguna
     let currentData = null;
     let selectedRoom = null;
-    let selectedSlots = []; // array of slot objects
+    let selectedSlots = [];
     let activeModalCtx = null;
 
+    // Helper escape HTML agar terhindar dari XSS saat merender string dinamis
     function esc(str) {
         const div = document.createElement('div');
         div.textContent = str == null ? '' : String(str);
         return div.innerHTML;
     }
 
+    // Format label grup lokasi tanpa kata "Gedung" dan "Sayap"
     function formatGroupLabel(room) {
         let label = room.nama_gedung;
         if (room.sayap_gedung && room.sayap_gedung !== 'None') {
@@ -211,16 +224,18 @@ require __DIR__ . '/../includes/header.php';
         return label;
     }
 
+    // Cek apakah kombinasi ruangan & slot tertentu sedang dipilih user
     function isSlotSelected(rid, sid) {
         return selectedRoom && selectedRoom.id_ruangan === rid &&
             selectedSlots.some(function (s) { return s.id_slot_waktu === sid; });
     }
 
+    // Perbarui isi panel kiri "Slot Terpilih" dan tautan "Lanjut" ke form booking
     function updateSelectionPanel() {
         if (!selectedRoom || selectedSlots.length === 0) {
             elSelBadge.className = 'badge badge-neutral';
             elSelBadge.textContent = 'Belum ada';
-            elSelList.innerHTML = '<p style="margin:0;color:var(--text-muted);font-size:12.5px;">Klik sel berwarna <strong>Hijau</strong> pada matriks untuk memeriksa detail ruangan atau menambahkan beberapa slot waktu sekaligus.</p>';
+            elSelList.innerHTML = '<p style="margin:0;color:var(--text-muted);font-size:12.5px;">Klik sel berwarna <strong>Hijau</strong> pada daftar ruangan untuk melihat detail atau memilih beberapa slot waktu sekaligus.</p>';
             elSelCount.textContent = '0 Sesi';
             elBtnClear.disabled = true;
             elBtnNext.style.pointerEvents = 'none';
@@ -233,6 +248,7 @@ require __DIR__ . '/../includes/header.php';
         elSelBadge.textContent = selectedRoom.kode_ruangan;
 
         let rowsHtml = '';
+        // Urutkan slot terpilih berdasarkan jam mulai
         selectedSlots.sort(function (a, b) { return a.jam_mulai.localeCompare(b.jam_mulai); });
         selectedSlots.forEach(function (s) {
             rowsHtml += '<div class="selection-row">' +
@@ -245,6 +261,7 @@ require __DIR__ . '/../includes/header.php';
         });
         elSelList.innerHTML = rowsHtml;
 
+        // Tombol hapus (x) per item slot di panel kiri
         elSelList.querySelectorAll('[data-remove-sid]').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 const sid = Number(btn.getAttribute('data-remove-sid'));
@@ -258,6 +275,7 @@ require __DIR__ . '/../includes/header.php';
         elSelCount.textContent = selectedSlots.length + ' Sesi';
         elBtnClear.disabled = false;
 
+        // Rangkai URL menuju formulir booking lengkap dengan daftar ID slot terpilih
         const slotIds = selectedSlots.map(function (s) { return s.id_slot_waktu; }).join(',');
         const params = new URLSearchParams({
             id_ruangan: selectedRoom.id_ruangan,
@@ -269,6 +287,7 @@ require __DIR__ . '/../includes/header.php';
         elBtnNext.style.opacity = '1';
     }
 
+    // Tambah atau hapus slot dari daftar pilihan (1 transaksi booking hanya untuk 1 ruangan)
     function toggleSlotSelection(room, slot) {
         if (!selectedRoom || selectedRoom.id_ruangan !== room.id_ruangan) {
             if (selectedRoom && selectedSlots.length > 0 && window.showToast) {
@@ -292,6 +311,7 @@ require __DIR__ . '/../includes/header.php';
         renderMatriks();
     }
 
+    // Buka modal detail kapasitas, fasilitas tetap, dan status slot
     function openModal(room, slot, cell) {
         activeModalCtx = { room: room, slot: slot, cell: cell };
         elModalTit.textContent = room.kode_ruangan + ' — ' + room.nama_ruangan;
@@ -342,6 +362,7 @@ require __DIR__ . '/../includes/header.php';
                 fasHtml +
             '</div>';
 
+        // Tombol aksi hanya muncul jika slot kosong (hijau) dan user punya hak booking
         if (cell.status === 'available' && canBook) {
             const picked = isSlotSelected(room.id_ruangan, slot.id_slot_waktu);
             elModalTog.textContent = picked ? 'Hapus dari Pilihan' : '+ Pilih Slot Ini';
@@ -387,9 +408,11 @@ require __DIR__ . '/../includes/header.php';
         if (window.showToast) window.showToast('Pilihan slot dikosongkan.', 'info');
     });
 
+    // Render daftar ruangan beserta seluruh slot waktunya dalam tata letak menurun (tanpa scroll samping)
     function renderMatriks() {
         if (!currentData) return;
 
+        // Filter instan di sisi klien berdasarkan kata kunci kode/nama ruang
         const kw = elKeyword.value.trim().toLowerCase();
         const filteredRooms = currentData.rooms.filter(function (r) {
             if (!kw) return true;
@@ -399,7 +422,7 @@ require __DIR__ . '/../includes/header.php';
         elHeading.textContent = 'MATRIKS KETERSEDIAAN — ' + currentData.hari.toUpperCase() + ', ' + currentData.tanggal;
         elCount.textContent = filteredRooms.length + ' ruangan';
 
-        // Update right-panel date box
+        // Perbarui kotak tanggal di kolom kiri
         const parts = currentData.tanggal.split('-');
         if (parts.length === 3) {
             elMetaDay.textContent = parts[2];
@@ -412,56 +435,57 @@ require __DIR__ . '/../includes/header.php';
             return;
         }
 
-        let html = '<table class="matriks-table"><thead><tr>';
-        html += '<th class="sticky-col">Ruangan</th>';
-        currentData.slots.forEach(function (s) {
-            html += '<th><div class="slot-code">' + esc(s.kode_slot) + '</div>' +
-                    '<div class="slot-time">' + esc(s.jam_mulai) + '-' + esc(s.jam_selesai) + '</div></th>';
-        });
-        html += '</tr></thead><tbody>';
-
+        let html = '';
         let lastGroup = '';
-        const colSpan = currentData.slots.length + 1;
 
         filteredRooms.forEach(function (room) {
             const groupLabel = formatGroupLabel(room);
+            // Tampilkan pemisah grup lokasi setiap kali gedung/sayap/lantai berubah
             if (groupLabel !== lastGroup) {
                 lastGroup = groupLabel;
-                html += '<tr class="matriks-group-row"><td colspan="' + colSpan + '">' + esc(groupLabel) + '</td></tr>';
+                html += '<div class="matriks-group-banner">' + esc(groupLabel) + '</div>';
             }
 
-            html += '<tr>';
-            html += '<td class="sticky-col room-meta-cell">' +
-                        '<div class="room-code">' + esc(room.kode_ruangan) + '</div>' +
-                        '<div class="room-sub">' + esc(room.nama_kategori) + ' &middot; ' + room.kapasitas + ' org</div>' +
-                    '</td>';
+            html += '<div class="matriks-room-block">';
+            html += '<div class="matriks-room-head">' +
+                        '<div class="matriks-room-title">' +
+                            '<span class="room-code">' + esc(room.kode_ruangan) + '</span>' +
+                            '<span class="matriks-room-name">' + esc(room.nama_ruangan) + '</span>' +
+                        '</div>' +
+                        '<div class="room-sub">' + esc(room.nama_kategori) + ' &middot; Kapasitas ' + room.kapasitas + ' org</div>' +
+                    '</div>';
 
+            // Grid slot 4 kolom x 2 baris per ruangan agar tidak ada scroll horizontal
+            html += '<div class="matriks-slot-grid">';
             currentData.slots.forEach(function (s) {
-                const cell = room.cells[s.id_slot_waktu];
+                const cell   = room.cells[s.id_slot_waktu];
                 const picked = isSlotSelected(room.id_ruangan, s.id_slot_waktu);
-                const cls  = 'matriks-cell ' + (picked ? 'cell-selected' : ('cell-' + cell.status));
-                const txt  = picked ? 'Dipilih' : cell.label;
-                html += '<td class="matriks-td">' +
-                            '<button type="button" class="' + cls + '" ' +
-                                'data-room="' + room.id_ruangan + '" ' +
-                                'data-slot="' + s.id_slot_waktu + '" ' +
-                                'title="' + esc(cell.detail) + '">' +
-                                esc(txt) +
-                            '</button>' +
-                        '</td>';
+                const cls    = 'matriks-slot-btn ' + (picked ? 'cell-selected' : ('cell-' + cell.status));
+                const txt    = picked ? 'Dipilih' : cell.label;
+
+                html += '<button type="button" class="' + cls + '" ' +
+                            'data-room="' + room.id_ruangan + '" ' +
+                            'data-slot="' + s.id_slot_waktu + '" ' +
+                            'title="' + esc(cell.detail) + '">' +
+                            '<div class="matriks-slot-top">' +
+                                '<span class="matriks-slot-code">' + esc(s.kode_slot) + '</span>' +
+                                '<span class="matriks-slot-time">' + esc(s.jam_mulai) + '-' + esc(s.jam_selesai) + '</span>' +
+                            '</div>' +
+                            '<div class="matriks-slot-status">' + esc(txt) + '</div>' +
+                        '</button>';
             });
-            html += '</tr>';
+            html += '</div></div>';
         });
 
-        html += '</tbody></table>';
         elContainer.innerHTML = html;
 
+        // Pasang event klik untuk membuka modal detail ruangan & slot
         const roomById = {};
         filteredRooms.forEach(function (r) { roomById[r.id_ruangan] = r; });
         const slotById = {};
         currentData.slots.forEach(function (s) { slotById[s.id_slot_waktu] = s; });
 
-        elContainer.querySelectorAll('.matriks-cell').forEach(function (btn) {
+        elContainer.querySelectorAll('.matriks-slot-btn').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 const rid = Number(btn.getAttribute('data-room'));
                 const sid = Number(btn.getAttribute('data-slot'));
@@ -474,6 +498,7 @@ require __DIR__ . '/../includes/header.php';
         });
     }
 
+    // Muat ulang data ketersediaan dari endpoint JSON sesuai filter tanggal/lokasi/kategori
     async function loadMatriks() {
         selectedRoom = null;
         selectedSlots = [];

@@ -317,7 +317,10 @@ require __DIR__ . '/../includes/header.php';
                             </td>
                             <td style="max-width: 220px;"><?= e($row['tujuan_kegiatan']) ?></td>
                             <td>
-                                <?php if (!empty($row['jalur_file'])): ?>
+                                <?php
+                                $hasRealFile = !empty($row['jalur_file']) && is_file(__DIR__ . '/../' . ltrim((string) $row['jalur_file'], '/'));
+                                ?>
+                                <?php if ($hasRealFile): ?>
                                     <a href="<?= e(base_url($row['jalur_file'])) ?>" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
                                         Pratinjau
                                     </a>
@@ -424,7 +427,10 @@ require __DIR__ . '/../includes/header.php';
                                 <div style="font-size: 11.5px; color: var(--text-muted);"><?= e($row['nama_role']) ?></div>
                             </td>
                             <td>
-                                <?php if (!empty($row['jalur_file'])): ?>
+                                <?php
+                                $hasRealFileUp = !empty($row['jalur_file']) && is_file(__DIR__ . '/../' . ltrim((string) $row['jalur_file'], '/'));
+                                ?>
+                                <?php if ($hasRealFileUp): ?>
                                     <a href="<?= e(base_url($row['jalur_file'])) ?>" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Pratinjau</a>
                                 <?php else: ?>
                                     <span style="color: var(--text-muted); font-size: 12px;">-</span>

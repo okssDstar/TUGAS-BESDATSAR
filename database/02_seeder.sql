@@ -396,22 +396,9 @@ INSERT INTO `booking_fasilitas_tambahan` (`id_booking`, `id_fasilitas`, `jumlah_
 (18, 10, 2),
 (21, 10, 2), (21, 11, 1);
 
--- 5.6 Dokumen Booking (Wajib bagi Mahasiswa/Ormawa & kategori wajib_dokumen=1)
-INSERT INTO `dokumen_booking` (`id_booking`, `nama_berkas`, `jalur_file`, `tipe_berkas`) VALUES
-(1,  'surat_izin_raker_himakom.pdf',       'uploads/dokumen/surat_izin_raker_himakom.pdf',       'application/pdf'),
-(2,  'proposal_pelatihan_desain.pdf',      'uploads/dokumen/proposal_pelatihan_desain.pdf',      'application/pdf'),
-(4,  'surat_izin_mubes_bem.pdf',           'uploads/dokumen/surat_izin_mubes_bem.pdf',           'application/pdf'),
-(6,  'proposal_workshop_laravel.pdf',      'uploads/dokumen/proposal_workshop_laravel.pdf',      'application/pdf'),
-(8,  'surat_pengantar_ldkm_fisika.pdf',    'uploads/dokumen/surat_pengantar_ldkm_fisika.pdf',    'application/pdf'),
-(9,  'surat_izin_tryout_regional.pdf',     'uploads/dokumen/surat_izin_tryout_regional.pdf',     'application/pdf'),
-(10, 'modul_praktikum_fisika_komp.pdf',    'uploads/dokumen/modul_praktikum_fisika_komp.pdf',    'application/pdf'),
-(11, 'surat_izin_panitia_dies_natalis.pdf','uploads/dokumen/surat_izin_panitia_dies_natalis.pdf','application/pdf'),
-(12, 'proposal_studium_generale.pdf',      'uploads/dokumen/proposal_studium_generale.pdf',      'application/pdf'),
-(15, 'proposal_lomba_cp_fpmipa.pdf',       'uploads/dokumen/proposal_lomba_cp_fpmipa.pdf',       'application/pdf'),
-(17, 'surat_izin_seminar_karir.pdf',       'uploads/dokumen/surat_izin_seminar_karir.pdf',       'application/pdf'),
-(18, 'surat_pengantar_baksos_fisika.pdf',  'uploads/dokumen/surat_pengantar_baksos_fisika.pdf',  'application/pdf'),
-(20, 'surat_izin_bedah_buku.pdf',          'uploads/dokumen/surat_izin_bedah_buku.pdf',          'application/pdf'),
-(21, 'surat_izin_pleno_bem.pdf',           'uploads/dokumen/surat_izin_pleno_bem.pdf',           'application/pdf');
+-- 5.6 Dokumen Booking
+-- Dikosongkan pada data dummy agar tidak menimbulkan tautan berkas 404 (Not Found);
+-- berkas nyata hanya tercatat saat pengguna mengunggah file melalui formulir booking.
 
 -- 5.7 Serah Terima Kunci (Check-in & Check-out untuk booking yang sudah selesai & berjalan)
 INSERT INTO `serah_terima_kunci` (`id_booking`, `id_petugas_ambil`, `waktu_ambil_kunci`, `id_petugas_kembali`, `waktu_kembali_kunci`, `kondisi_ruang_pasca`) VALUES

@@ -252,7 +252,10 @@ require __DIR__ . '/../includes/header.php';
                                 <?php endif; ?>
                             </td>
                             <td>
-                                <?php if (!empty($b['jalur_file'])): ?>
+                                <?php
+                                $hasRealFile = !empty($b['jalur_file']) && is_file(__DIR__ . '/../' . ltrim((string) $b['jalur_file'], '/'));
+                                ?>
+                                <?php if ($hasRealFile): ?>
                                     <a href="<?= e(base_url($b['jalur_file'])) ?>" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
                                         Lihat Berkas
                                     </a>

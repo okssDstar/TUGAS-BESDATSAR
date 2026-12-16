@@ -461,3 +461,17 @@ INSERT INTO `notifikasi` (`id_user`, `judul_notifikasi`, `pesan_notifikasi`, `ta
 (3,  'Jadwal Bimbingan S3 Tercatat', 'Jadwal bimbingan disertasi slot 22:20 - di W-101 telah aktif pada sistem.', 'pages/jadwal_kuliah.php', 1),
 (1,  'Laporan Kerusakan Baru di C-305', 'Terdapat laporan urgensi Tinggi terkait AC meneteskan air di ruang C-305.', 'pages/kerusakan.php', 0),
 (12, 'Jangan Lupa Beri Ulasan Ruangan', 'Agenda BK-202612-0006 telah selesai. Silakan isi ulasan kebersihan ruang C-105.', 'pages/ulasan.php', 1);
+
+
+-- Perbarui cache statistik InnoDB agar kolom "Perkiraan Baris" di phpMyAdmin
+-- langsung menampilkan jumlah baris aktual (tidak tertahan angka 0 oleh cache MySQL 8.0)
+ANALYZE TABLE
+    `approval_booking`, `booking_detail_slot`, `booking_fasilitas_tambahan`,
+    `booking_ruangan`, `dokumen_booking`, `dosen`, `fakultas`, `fasilitas`,
+    `gedung`, `jadwal_kuliah`, `kategori_fasilitas`, `kategori_kegiatan`,
+    `kategori_ruangan`, `kelas_kuliah`, `lantai`, `laporan_kerusakan`,
+    `log_aktivitas`, `mahasiswa`, `mata_kuliah`, `notifikasi`,
+    `program_studi`, `riwayat_maintenance`, `roles`, `ruangan`,
+    `ruangan_fasilitas`, `serah_terima_kunci`, `slot_waktu`,
+    `status_booking`, `status_ruangan`, `tahun_akademik`,
+    `ulasan_ruangan`, `users`;

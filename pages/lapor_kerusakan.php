@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $rooms = $pdo->query(
-    'SELECT r.id_ruangan, r.kode_ruangan, r.nama_ruangan, g.nama_gedung
+    'SELECT r.id_ruangan, r.kode_ruangan, r.nama_ruangan, g.kode_gedung, g.nama_gedung
      FROM ruangan r
      INNER JOIN lantai l ON r.id_lantai = l.id_lantai
      INNER JOIN gedung g ON l.id_gedung = g.id_gedung
@@ -108,7 +108,7 @@ require __DIR__ . '/../includes/header.php';
                         <option value="">-- Pilih Ruangan --</option>
                         <?php foreach ($rooms as $r): ?>
                             <option value="<?= (int) $r['id_ruangan'] ?>">
-                                <?= e($r['kode_ruangan'] . ' — ' . $r['nama_ruangan'] . ' (' . $r['nama_gedung'] . ')') ?>
+                                <?= e($r['kode_ruangan'] . ' — ' . $r['nama_ruangan'] . ' (' . format_nama_gedung((string) $r['nama_gedung'], (string) $r['kode_gedung']) . ')') ?>
                             </option>
                         <?php endforeach; ?>
                     </select>

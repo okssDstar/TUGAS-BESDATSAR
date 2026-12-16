@@ -17,8 +17,8 @@ $customBody = true;
 
 $pdo = getPDO();
 
-// Ambil daftar gedung untuk filter
-$gedungList = $pdo->query('SELECT kode_gedung, nama_gedung FROM gedung ORDER BY kode_gedung ASC')->fetchAll();
+// Ambil daftar gedung aktif (FPMIPA A, B, C) untuk filter
+$gedungList = $pdo->query("SELECT kode_gedung, nama_gedung FROM gedung WHERE kode_gedung NOT IN ('LAB-SAINS', 'PKO-MIPA') ORDER BY kode_gedung ASC")->fetchAll();
 
 // Ambil seluruh data dari View v_status_ruangan_hari_ini secara dinamis
 $ruanganHariIni = $pdo->query(
@@ -76,7 +76,7 @@ foreach ($ruanganHariIni as $row) {
         'kapasitas'       => (int) $row['kapasitas'],
         'kategori'        => $row['kategori_ruangan'],
         'kode_gedung'     => $row['kode_gedung'],
-        'nama_gedung'     => $row['nama_gedung'],
+        'nama_gedung'     => format_nama_gedung((string) $row['nama_gedung'], (string) $row['kode_gedung']),
         'nomor_lantai'    => (int) $row['nomor_lantai'],
         'sayap_gedung'    => $row['sayap_gedung'],
         'status_sarana'   => $row['status_kelayakan_sarana'],
@@ -162,9 +162,9 @@ require __DIR__ . '/includes/header.php';
                 <div class="form-group" style="margin-bottom: 0;">
                     <label for="liveGedung" class="form-label">Gedung</label>
                     <select id="liveGedung" class="form-control">
-                        <option value="">Semua Gedung</option>
+                        <option value="">Semua Lokasi</option>
                         <?php foreach ($gedungList as $g): ?>
-                            <option value="<?= e($g['kode_gedung']) ?>"><?= e($g['nama_gedung']) ?></option>
+                            <option value="<?= e($g['kode_gedung']) ?>"><?= e(format_nama_gedung((string) $g['nama_gedung'], (string) $g['kode_gedung'])) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
@@ -328,7 +328,7 @@ require __DIR__ . '/includes/header.php';
         elInspBadg.className = 'badge ' + statusBadgeClass(room.status_key);
         elInspBadg.textContent = statusShort(room.status_key);
 
-        const sayap = (room.sayap_gedung && room.sayap_gedung !== 'None') ? ' · Sayap ' + room.sayap_gedung : '';
+        const sayap = (room.sayap_gedung && room.sayap_gedung !== 'None') ? ' · ' + room.sayap_gedung : '';
         let fasRows = '';
         if (room.fasilitas.length > 0) {
             room.fasilitas.forEach(function (f) {
@@ -380,7 +380,7 @@ require __DIR__ . '/includes/header.php';
 
     function openRoomModal(room) {
         elModTitle.textContent = room.kode_ruangan + ' — ' + room.nama_ruangan;
-        const sayap = (room.sayap_gedung && room.sayap_gedung !== 'None') ? ' · Sayap ' + room.sayap_gedung : '';
+        const sayap = (room.sayap_gedung && room.sayap_gedung !== 'None') ? ' · ' + room.sayap_gedung : '';
 
         let fasHtml = '<p style="color:var(--text-muted);margin:0;">Tidak ada fasilitas tetap tercatat.</p>';
         if (room.fasilitas.length > 0) {
@@ -393,7 +393,7 @@ require __DIR__ . '/includes/header.php';
 
         elModBody.innerHTML =
             '<div class="detail-grid">' +
-                '<div><div class="detail-label">Gedung &amp; Lokasi</div><div>' + esc(room.nama_gedung) + ' Lt. ' + room.nomor_lantai + esc(sayap) + '</div></div>' +
+                '<div><div class="detail-label">Lokasi</div><div>' + esc(room.nama_gedung) + ' Lt. ' + room.nomor_lantai + esc(sayap) + '</div></div>' +
                 '<div><div class="detail-label">Kategori</div><div>' + esc(room.kategori) + '</div></div>' +
                 '<div><div class="detail-label">Kapasitas</div><div><strong>' + room.kapasitas + ' orang</strong></div></div>' +
                 '<div><div class="detail-label">Status Jam Berjalan</div><div><span class="badge ' + statusBadgeClass(room.status_key) + '">' + esc(room.status_pakai) + '</span></div></div>' +
@@ -446,7 +446,7 @@ require __DIR__ . '/includes/header.php';
         // 1. Render Spatial Seat-Map
         const groups = {};
         list.forEach(function (r) {
-            const sayap = (r.sayap_gedung && r.sayap_gedung !== 'None') ? ' · Sayap ' + r.sayap_gedung : '';
+            const sayap = (r.sayap_gedung && r.sayap_gedung !== 'None') ? ' · ' + r.sayap_gedung : '';
             const key = r.nama_gedung + sayap + ' · Lantai ' + r.nomor_lantai;
             if (!groups[key]) groups[key] = [];
             groups[key].push(r);
@@ -475,7 +475,7 @@ require __DIR__ . '/includes/header.php';
             '<th>Kode</th><th>Nama Ruangan</th><th>Lokasi</th><th>Kategori</th><th>Kapasitas</th><th>Status Jam Berjalan</th>' +
             '</tr></thead><tbody>';
         list.forEach(function (r) {
-            const sayap = (r.sayap_gedung && r.sayap_gedung !== 'None') ? ' - Sayap ' + r.sayap_gedung : '';
+            const sayap = (r.sayap_gedung && r.sayap_gedung !== 'None') ? ' - ' + r.sayap_gedung : '';
             tblHtml += '<tr data-rid="' + r.id_ruangan + '" style="cursor:pointer;">' +
                 '<td><strong>' + esc(r.kode_ruangan) + '</strong></td>' +
                 '<td>' + esc(r.nama_ruangan) + '</td>' +

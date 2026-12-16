@@ -42,7 +42,7 @@ if (!empty($_GET['slots'])) {
 // Ambil daftar ruangan beserta status fisiknya
 $rooms = $pdo->query(
     "SELECT r.id_ruangan, r.kode_ruangan, r.nama_ruangan, r.kapasitas,
-            g.nama_gedung, l.nomor_lantai, l.sayap_gedung,
+            g.kode_gedung, g.nama_gedung, l.nomor_lantai, l.sayap_gedung,
             kr.nama_kategori, sr.nama_status AS status_fisik
      FROM ruangan r
      INNER JOIN lantai l ON r.id_lantai = l.id_lantai
@@ -83,15 +83,12 @@ require __DIR__ . '/../includes/header.php';
 
 <div class="step-bar">
     <div class="step-item">
-        <span class="step-num">1</span>
         <span>Pilih Ruangan &amp; Slot</span>
     </div>
     <div class="step-item active">
-        <span class="step-num">2</span>
         <span>Formulir &amp; Berkas Izin</span>
     </div>
     <div class="step-item">
-        <span class="step-num">3</span>
         <span>Auto-Approval &amp; Tiket</span>
     </div>
 </div>
@@ -121,8 +118,9 @@ require __DIR__ . '/../includes/header.php';
                             <?php
                             $rid = (int) $r['id_ruangan'];
                             $disabled = ($r['status_fisik'] !== 'Tersedia');
+                            $gedungLabel = format_nama_gedung((string) $r['nama_gedung'], (string) $r['kode_gedung']);
                             $sayap = ($r['sayap_gedung'] !== 'None') ? ' (' . $r['sayap_gedung'] . ')' : '';
-                            $label = $r['kode_ruangan'] . ' — ' . $r['nama_gedung'] . $sayap . ' Lt.' . $r['nomor_lantai'] . ' [Kap. ' . $r['kapasitas'] . ']';
+                            $label = $r['kode_ruangan'] . ' — ' . $gedungLabel . $sayap . ' Lt.' . $r['nomor_lantai'] . ' [Kap. ' . $r['kapasitas'] . ']';
                             if ($disabled) {
                                 $label .= ' — [' . $r['status_fisik'] . ']';
                             }
@@ -167,29 +165,30 @@ require __DIR__ . '/../includes/header.php';
                     <select id="id_kategori_kegiatan" name="id_kategori_kegiatan" class="form-control" required>
                         <option value="">-- Pilih Kategori Kegiatan --</option>
                         <?php foreach ($kategoriList as $kat): ?>
+                            <?php
+                            $isHimpunan = (
+                                stripos($kat['nama_kategori_kegiatan'], 'Ormawa') !== false ||
+                                stripos($kat['nama_kategori_kegiatan'], 'Himpunan') !== false
+                            );
+                            ?>
                             <option value="<?= (int) $kat['id_kategori_kegiatan'] ?>"
-                                    data-wajib-dok="<?= (int) $kat['wajib_dokumen'] ?>">
+                                    data-is-himpunan="<?= $isHimpunan ? '1' : '0' ?>">
                                 <?= e($kat['nama_kategori_kegiatan']) ?>
-                                <?= (int) $kat['wajib_dokumen'] === 1 ? ' (Wajib Dokumen)' : '' ?>
+                                <?= $isHimpunan ? ' (Wajib Dokumen)' : '' ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group" id="dokUploadGroup" style="display: none;">
                     <label for="dokumen_izin" class="form-label">
-                        Dokumen Izin / Proposal Kegiatan
-                        <span id="dokRequiredBadge" class="badge badge-danger" style="<?= $isMahasiswa ? '' : 'display:none;' ?>">Wajib</span>
-                        <span id="dokOptionalBadge" class="badge badge-neutral" style="<?= $isMahasiswa ? 'display:none;' : '' ?>">Opsional</span>
+                        Dokumen Izin / Proposal Acara Himpunan
+                        <span class="badge badge-danger">Wajib</span>
                     </label>
                     <input type="file" id="dokumen_izin" name="dokumen_izin" class="form-control"
                            accept=".pdf,application/pdf,image/jpeg,image/png,image/webp">
                     <div class="form-hint" id="dokHint">
-                        <?php if ($isMahasiswa): ?>
-                            Wajib bagi Mahasiswa/Ormawa. Format: PDF, JPG, PNG, atau WEBP (maks. 5 MB).
-                        <?php else: ?>
-                            Wajib jika kategori kegiatan mewajibkan dokumen. Format: PDF/Gambar (maks. 5 MB).
-                        <?php endif; ?>
+                        Wajib untuk acara Himpunan / Ormawa. Format: PDF, JPG, PNG, atau WEBP (maks. 5 MB).
                     </div>
                 </div>
             </div>
@@ -233,27 +232,26 @@ require __DIR__ . '/../includes/header.php';
 
 <script>
 (function () {
-    const isMahasiswa = <?= $isMahasiswa ? 'true' : 'false' ?>;
     const submitUrl   = <?= json_encode(base_url('api/submit_booking.php')) ?>;
 
     const form        = document.getElementById('bookingForm');
     const elKat       = document.getElementById('id_kategori_kegiatan');
+    const elDokGroup  = document.getElementById('dokUploadGroup');
     const elDokInput  = document.getElementById('dokumen_izin');
-    const elReqBadge  = document.getElementById('dokRequiredBadge');
-    const elOptBadge  = document.getElementById('dokOptionalBadge');
     const elAlert     = document.getElementById('formAlert');
     const elBtnSubmit = document.getElementById('btnSubmit');
 
     function isDocRequired() {
-        if (isMahasiswa) return true;
         const opt = elKat.options[elKat.selectedIndex];
-        return opt && opt.getAttribute('data-wajib-dok') === '1';
+        return Boolean(opt && opt.getAttribute('data-is-himpunan') === '1');
     }
 
     function updateDocRequirementUI() {
-        const wajib = isDocRequired();
-        elReqBadge.style.display = wajib ? 'inline-block' : 'none';
-        elOptBadge.style.display = wajib ? 'none' : 'inline-block';
+        const showUpload = isDocRequired();
+        elDokGroup.style.display = showUpload ? 'block' : 'none';
+        if (!showUpload) {
+            elDokInput.value = '';
+        }
     }
 
     function showAlert(type, msg) {

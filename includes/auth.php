@@ -160,3 +160,23 @@ function sync_mysql_audit_context(PDO $pdo): void
         ':ip'  => $ipAddr,
     ]);
 }
+
+/**
+ * Menyeragamkan tampilan nama gedung menjadi ringkas tanpa kata "Gedung"
+ * (contoh: "FPMIPA A", "FPMIPA B", "FPMIPA C").
+ */
+function format_nama_gedung(string $namaGedung, string $kodeGedung = ''): string
+{
+    $map = [
+        'GDA' => 'FPMIPA A',
+        'GDB' => 'FPMIPA B',
+        'GDC' => 'FPMIPA C',
+    ];
+    if ($kodeGedung !== '' && isset($map[$kodeGedung])) {
+        return $map[$kodeGedung];
+    }
+    if (preg_match('/FPMIPA[- ]?([ABC])/i', $namaGedung, $m)) {
+        return 'FPMIPA ' . strtoupper($m[1]);
+    }
+    return trim(preg_replace('/^Gedung\s+/i', '', $namaGedung) ?? $namaGedung);
+}

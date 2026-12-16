@@ -113,15 +113,13 @@ INSERT INTO `mahasiswa` (`id_mahasiswa`, `id_user`, `id_prodi`, `angkatan`, `sta
 -- 2. MASTER RUANG & LOKASI (31 RUANGAN ASLI FPMIPA)
 -- ============================================================================
 
--- 2.1 Gedung (5 baris)
+-- 2.1 Gedung (3 gedung utama: FPMIPA A, FPMIPA B, FPMIPA C)
 INSERT INTO `gedung` (`id_gedung`, `kode_gedung`, `nama_gedung`, `jumlah_lantai`) VALUES
-(1, 'GDA',       'Gedung A (FPMIPA-A)', 4),
-(2, 'GDB',       'Gedung B (FPMIPA-B)', 4),
-(3, 'GDC',       'Gedung C (FPMIPA-C)', 3),
-(4, 'LAB-SAINS', 'Gedung Laboratorium Terpadu (Lab-Sains)', 3),
-(5, 'PKO-MIPA',  'Gedung Pusat Kegiatan Ormawa MIPA', 2);
+(1, 'GDA', 'FPMIPA A', 4),
+(2, 'GDB', 'FPMIPA B', 4),
+(3, 'GDC', 'FPMIPA C', 3);
 
--- 2.2 Lantai (13 baris mencakup seluruh sayap East/South/West/Central/None)
+-- 2.2 Lantai (11 baris mencakup sayap East/South/West/None)
 INSERT INTO `lantai` (`id_lantai`, `id_gedung`, `nomor_lantai`, `sayap_gedung`) VALUES
 (1,  1, 1, 'West'),
 (2,  1, 2, 'East'),
@@ -133,9 +131,7 @@ INSERT INTO `lantai` (`id_lantai`, `id_gedung`, `nomor_lantai`, `sayap_gedung`) 
 (8,  2, 3, 'None'),
 (9,  2, 4, 'None'),
 (10, 3, 1, 'None'),
-(11, 3, 3, 'None'),
-(12, 4, 1, 'Central'),
-(13, 5, 1, 'Central');
+(11, 3, 3, 'None');
 
 -- 2.3 Kategori Ruangan (5 baris)
 INSERT INTO `kategori_ruangan` (`id_kategori_ruangan`, `nama_kategori`, `keterangan`) VALUES

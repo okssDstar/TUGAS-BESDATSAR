@@ -20,7 +20,7 @@ $role    = current_role();
 $canBook = in_array($role, [ROLE_MAHASISWA, ROLE_DOSEN, ROLE_ADMIN], true);
 $today   = date('Y-m-d');
 
-$gedungList   = $pdo->query('SELECT kode_gedung, nama_gedung FROM gedung ORDER BY kode_gedung ASC')->fetchAll();
+$gedungList   = $pdo->query("SELECT kode_gedung, nama_gedung FROM gedung WHERE kode_gedung NOT IN ('LAB-SAINS', 'PKO-MIPA') ORDER BY kode_gedung ASC")->fetchAll();
 $kategoriList = $pdo->query('SELECT id_kategori_ruangan, nama_kategori FROM kategori_ruangan ORDER BY nama_kategori ASC')->fetchAll();
 
 require __DIR__ . '/../includes/header.php';
@@ -29,15 +29,12 @@ require __DIR__ . '/../includes/header.php';
 <!-- Step Bar bergaya Referensi -->
 <div class="step-bar">
     <div class="step-item active">
-        <span class="step-num">1</span>
         <span>Pilih Ruangan &amp; Slot</span>
     </div>
     <div class="step-item">
-        <span class="step-num">2</span>
         <span>Formulir &amp; Berkas Izin</span>
     </div>
     <div class="step-item">
-        <span class="step-num">3</span>
         <span>Auto-Approval &amp; Tiket</span>
     </div>
 </div>
@@ -51,11 +48,11 @@ require __DIR__ . '/../includes/header.php';
                 <input type="date" id="filterTanggal" class="form-control" value="<?= e($today) ?>">
             </div>
             <div class="form-group" style="margin-bottom: 0;">
-                <label for="filterGedung" class="form-label">Gedung</label>
+                <label for="filterGedung" class="form-label">Lokasi</label>
                 <select id="filterGedung" class="form-control">
-                    <option value="">Semua Gedung</option>
+                    <option value="">Semua Lokasi</option>
                     <?php foreach ($gedungList as $g): ?>
-                        <option value="<?= e($g['kode_gedung']) ?>"><?= e($g['nama_gedung']) ?></option>
+                        <option value="<?= e($g['kode_gedung']) ?>"><?= e(format_nama_gedung((string) $g['nama_gedung'], (string) $g['kode_gedung'])) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -207,10 +204,8 @@ require __DIR__ . '/../includes/header.php';
 
     function formatGroupLabel(room) {
         let label = room.nama_gedung;
-        if (room.sayap_gedung && room.sayap_gedung !== 'None' && room.sayap_gedung !== 'Central') {
-            label += ' — Sayap ' + room.sayap_gedung;
-        } else if (room.sayap_gedung === 'Central') {
-            label += ' — Sayap Central';
+        if (room.sayap_gedung && room.sayap_gedung !== 'None') {
+            label += ' · ' + room.sayap_gedung;
         }
         label += ' · Lantai ' + room.nomor_lantai;
         return label;

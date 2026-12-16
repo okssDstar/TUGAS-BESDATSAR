@@ -9,31 +9,31 @@
     --bg-body: #F4F6F8;
     --bg-surface: #FFFFFF;
     --bg-subtle: #F8F9FA;
-    --bg-sidebar: #14265E;
-    --bg-sidebar-hover: #1D3582;
-    --bg-sidebar-active: #26439E;
+    --bg-sidebar: #131B2B;
+    --bg-sidebar-hover: #1E2B42;
+    --bg-sidebar-active: #2F4A63;
 
-    --text-primary: #0F172A;
+    --text-primary: #131B2B;
     --text-secondary: #475569;
     --text-muted: #64748B;
-    --text-sidebar: #DCE6F7;
+    --text-sidebar: #D8E2EA;
 
     --border-color: #E2E8F0;
     --border-strong: #CBD5E1;
 
-    /* Aksen utama selaras logo FPMIPA bitu.jpg */
-    --primary: #1D3582;
-    --primary-hover: #14265E;
-    --primary-soft: #EEF2FA;
-    --accent-sky: #4A9FD8;
+    /* Palet Utama: #131B2B, #2F4A63, #5B91A3 */
+    --primary: #2F4A63;
+    --primary-hover: #131B2B;
+    --primary-soft: #EDF3F6;
+    --accent-sky: #5B91A3;
 
     --success-bg: #ECFDF5;
     --success-text: #065F46;
     --success-border: #A7F3D0;
 
-    --info-bg: #EFF6FF;
-    --info-text: #1E40AF;
-    --info-border: #BFDBFE;
+    --info-bg: #EBF2F5;
+    --info-text: #2F4A63;
+    --info-border: #B8D0DA;
 
     --warning-bg: #FFFBEB;
     --warning-text: #92400E;
@@ -48,8 +48,8 @@
 
     --radius-sm: 4px;
     --radius-md: 6px;
-    --shadow-subtle: 0 1px 2px rgba(15, 23, 42, 0.04);
-    --shadow-modal: 0 10px 28px rgba(15, 23, 42, 0.16);
+    --shadow-subtle: none;
+    --shadow-modal: 0 4px 14px rgba(15, 23, 42, 0.12);
 }
 
 *, *::before, *::after {
@@ -114,10 +114,8 @@ code {
     width: 40px;
     height: 40px;
     object-fit: contain;
-    background-color: #FFFFFF;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    padding: 2px;
+    border-radius: 10px;
+    overflow: hidden;
     flex-shrink: 0;
 }
 
@@ -181,7 +179,7 @@ code {
     color: var(--text-sidebar);
     display: flex;
     flex-direction: column;
-    border-right: 1px solid #0F1D4A;
+    border-right: 1px solid #0C121E;
 }
 
 .sidebar-header {
@@ -204,9 +202,8 @@ code {
     width: 38px;
     height: 38px;
     object-fit: contain;
-    background-color: #FFFFFF;
-    border-radius: var(--radius-sm);
-    padding: 2px;
+    border-radius: 10px;
+    overflow: hidden;
     flex-shrink: 0;
 }
 
@@ -221,7 +218,7 @@ code {
 
 .sidebar-subtitle {
     font-size: 11px;
-    color: #A9BCE0;
+    color: #9BB7C3;
     margin-top: 2px;
     display: block;
 }
@@ -237,7 +234,7 @@ code {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: #8CA3CF;
+    color: #7E9AA8;
     padding: 14px 10px 6px;
 }
 
@@ -285,7 +282,7 @@ code {
 }
 
 .user-pill-role {
-    color: #A9BCE0;
+    color: #9BB7C3;
     font-size: 11.5px;
     display: block;
     margin-bottom: 10px;
@@ -340,9 +337,9 @@ code {
 .hero-overlay {
     background: linear-gradient(
         100deg,
-        rgba(14, 28, 72, 0.90) 0%,
-        rgba(18, 37, 92, 0.78) 55%,
-        rgba(18, 37, 92, 0.56) 100%
+        rgba(19, 27, 43, 0.92) 0%,
+        rgba(47, 74, 99, 0.80) 58%,
+        rgba(19, 27, 43, 0.62) 100%
     );
     padding: 46px 24px 40px;
 }
@@ -367,7 +364,7 @@ code {
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #BAE0FA;
+    color: #A8CDD8;
     margin-bottom: 10px;
 }
 
@@ -395,15 +392,15 @@ code {
 
 .btn-hero-primary {
     background-color: var(--accent-sky);
-    color: #0B193D;
+    color: #131B2B;
     border: 1px solid var(--accent-sky);
     font-weight: 700;
 }
 
 .btn-hero-primary:hover {
-    background-color: #6BB4E6;
-    border-color: #6BB4E6;
-    color: #0B193D;
+    background-color: #72A4B4;
+    border-color: #72A4B4;
+    color: #131B2B;
 }
 
 .btn-hero-outline {
@@ -421,11 +418,10 @@ code {
     display: grid;
     grid-template-columns: repeat(4, minmax(110px, 1fr));
     gap: 10px;
-    background-color: rgba(15, 23, 42, 0.65);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    background-color: rgba(19, 27, 43, 0.76);
+    border: 1px solid rgba(91, 145, 163, 0.35);
     border-radius: var(--radius-md);
     padding: 14px 16px;
-    backdrop-filter: blur(4px);
 }
 
 .hero-kpi-item {
@@ -456,7 +452,6 @@ code {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
-    box-shadow: var(--shadow-subtle);
     margin-bottom: 22px;
 }
 
@@ -494,10 +489,8 @@ code {
 .stat-card {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-color);
-    border-top: 3px solid var(--primary);
     border-radius: var(--radius-md);
     padding: 16px 18px;
-    box-shadow: var(--shadow-subtle);
 }
 
 .stat-label {
@@ -661,10 +654,8 @@ table.data-table tbody tr:hover {
     width: 48px;
     height: 48px;
     object-fit: contain;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    padding: 2px;
-    background-color: #FFFFFF;
+    border-radius: 12px;
+    overflow: hidden;
     flex-shrink: 0;
 }
 
@@ -695,7 +686,6 @@ table.data-table tbody tr:hover {
 
 .form-control:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 2px rgba(29, 53, 130, 0.12);
 }
 
 .form-row {
@@ -810,7 +800,6 @@ table.data-table tbody tr:hover {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
-    box-shadow: var(--shadow-subtle);
 }
 
 .panel-head {
@@ -918,9 +907,9 @@ table.data-table tbody tr:hover {
 
 /* Center Stage Header (seperti trapezoid/screen bar di screenshot) */
 .map-stage-bar {
-    background-color: #E8EEF5;
+    background-color: #EDF3F6;
     border-bottom: 2px solid var(--primary);
-    color: var(--primary);
+    color: var(--text-primary);
     text-align: center;
     padding: 10px 16px;
     font-size: 11.5px;
@@ -1170,8 +1159,8 @@ table.data-table tbody tr:hover {
 }
 
 .matriks-group-row td {
-    background-color: #EEF2F7;
-    color: var(--primary);
+    background-color: #EDF3F6;
+    color: var(--text-primary);
     font-weight: 700;
     font-size: 11.5px;
     text-transform: uppercase;

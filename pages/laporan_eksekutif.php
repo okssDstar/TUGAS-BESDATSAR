@@ -84,6 +84,7 @@ $stmtLap3 = $pdo->prepare(
      LEFT JOIN riwayat_maintenance rm
             ON r.id_ruangan = rm.id_ruangan
            AND rm.tanggal_perbaikan BETWEEN :s3 AND :e3
+     WHERE g.kode_gedung NOT IN ('LAB-SAINS', 'PKO-MIPA')
      GROUP BY g.id_gedung, g.kode_gedung, g.nama_gedung
      ORDER BY total_biaya DESC, total_kasus DESC, g.kode_gedung ASC"
 );
@@ -147,7 +148,7 @@ require __DIR__ . '/../includes/header.php';
             <tbody>
                 <?php foreach ($lap1 as $r): ?>
                     <tr>
-                        <td><?= e($r['nama_gedung']) ?></td>
+                        <td><?= e(format_nama_gedung((string) $r['nama_gedung'], (string) $r['kode_gedung'])) ?></td>
                         <td><strong><code><?= e($r['kode_ruangan']) ?></code></strong> &mdash; <?= e($r['nama_ruangan']) ?></td>
                         <td><?= (int) $r['kapasitas'] ?> org</td>
                         <td><?= (int) $r['total_booking'] ?> transaksi</td>
@@ -219,7 +220,7 @@ require __DIR__ . '/../includes/header.php';
                 <?php foreach ($lap3 as $r): ?>
                     <tr>
                         <td><code><?= e($r['kode_gedung']) ?></code></td>
-                        <td><strong><?= e($r['nama_gedung']) ?></strong></td>
+                        <td><strong><?= e(format_nama_gedung((string) $r['nama_gedung'], (string) $r['kode_gedung'])) ?></strong></td>
                         <td><?= (int) $r['total_kasus'] ?> kasus</td>
                         <td><strong>Rp <?= number_format((float) $r['total_biaya'], 0, ',', '.') ?></strong></td>
                     </tr>

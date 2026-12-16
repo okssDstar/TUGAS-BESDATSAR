@@ -202,12 +202,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Data master untuk dropdown
+// Data master untuk dropdown (kecualikan Lab-Sains & Pusat Ormawa)
 $lantaiList = $pdo->query(
-    'SELECT l.id_lantai, g.nama_gedung, l.nomor_lantai, l.sayap_gedung
+    "SELECT l.id_lantai, g.kode_gedung, g.nama_gedung, l.nomor_lantai, l.sayap_gedung
      FROM lantai l
      INNER JOIN gedung g ON l.id_gedung = g.id_gedung
-     ORDER BY g.kode_gedung ASC, l.nomor_lantai ASC, l.sayap_gedung ASC'
+     WHERE g.kode_gedung NOT IN ('LAB-SAINS', 'PKO-MIPA')
+     ORDER BY g.kode_gedung ASC, l.nomor_lantai ASC, l.sayap_gedung ASC"
 )->fetchAll();
 
 $kategoriList = $pdo->query('SELECT id_kategori_ruangan, nama_kategori FROM kategori_ruangan ORDER BY nama_kategori ASC')->fetchAll();
@@ -372,10 +373,10 @@ require __DIR__ . '/../includes/header.php';
                             <div style="font-size: 11.5px; color: var(--text-muted);"><?= (int) $r['total_jenis_fasilitas'] ?> jenis fasilitas tetap</div>
                         </td>
                         <td>
-                            <?= e($r['nama_gedung']) ?>
+                            <?= e(format_nama_gedung((string) $r['nama_gedung'], (string) $r['kode_gedung'])) ?>
                             <div style="font-size: 12px; color: var(--text-secondary);">
                                 Lantai <?= (int) $r['nomor_lantai'] ?>
-                                <?= $r['sayap_gedung'] !== 'None' ? ' &middot; Sayap ' . e($r['sayap_gedung']) : '' ?>
+                                <?= $r['sayap_gedung'] !== 'None' ? ' &middot; ' . e($r['sayap_gedung']) : '' ?>
                             </div>
                         </td>
                         <td><?= e($r['nama_kategori']) ?></td>
@@ -458,7 +459,7 @@ require __DIR__ . '/../includes/header.php';
                         <option value="">-- Pilih Lokasi Lantai --</option>
                         <?php foreach ($lantaiList as $l): ?>
                             <option value="<?= (int) $l['id_lantai'] ?>">
-                                <?= e($l['nama_gedung'] . ' — Lantai ' . $l['nomor_lantai'] . ($l['sayap_gedung'] !== 'None' ? ' (Sayap ' . $l['sayap_gedung'] . ')' : '')) ?>
+                                <?= e(format_nama_gedung((string) $l['nama_gedung'], (string) $l['kode_gedung']) . ' — Lantai ' . $l['nomor_lantai'] . ($l['sayap_gedung'] !== 'None' ? ' (' . $l['sayap_gedung'] . ')' : '')) ?>
                             </option>
                         <?php endforeach; ?>
                     </select>

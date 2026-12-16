@@ -133,8 +133,11 @@ if (is_array($rawFasilitas)) {
 }
 
 // Aturan Bisnis Wajib Dokumen:
-// Wajib jika user adalah Mahasiswa/Ormawa ATAU kategori kegiatan memiliki wajib_dokumen = 1
-$isWajibDokumen = ($role === ROLE_MAHASISWA) || ((int) $katRow['wajib_dokumen'] === 1);
+// Hanya ditampilkan dan diwajibkan untuk pengajuan acara Himpunan / Ormawa
+$isWajibDokumen = (
+    stripos((string) $katRow['nama_kategori_kegiatan'], 'Ormawa') !== false ||
+    stripos((string) $katRow['nama_kategori_kegiatan'], 'Himpunan') !== false
+);
 $uploadedFile   = $_FILES['dokumen_izin'] ?? null;
 $hasUpload      = $uploadedFile && isset($uploadedFile['error']) && $uploadedFile['error'] !== UPLOAD_ERR_NO_FILE;
 
@@ -142,7 +145,7 @@ if ($isWajibDokumen && !$hasUpload) {
     http_response_code(422);
     echo json_encode([
         'success' => false,
-        'message' => 'Pengajuan diblokir: Anda wajib mengunggah dokumen izin kegiatan (PDF/Gambar) untuk peran atau kategori kegiatan ini.',
+        'message' => 'Pengajuan diblokir: Acara Himpunan / Ormawa wajib mengunggah dokumen izin kegiatan (PDF/Gambar).',
     ]);
     exit;
 }

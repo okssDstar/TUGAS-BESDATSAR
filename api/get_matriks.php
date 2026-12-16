@@ -206,7 +206,7 @@ try {
             'nama_ruangan'  => $r['nama_ruangan'],
             'kapasitas'     => (int) $r['kapasitas'],
             'kode_gedung'   => $r['kode_gedung'],
-            'nama_gedung'   => $r['nama_gedung'],
+            'nama_gedung'   => format_nama_gedung((string) $r['nama_gedung'], (string) $r['kode_gedung']),
             'nomor_lantai'  => (int) $r['nomor_lantai'],
             'sayap_gedung'  => $r['sayap_gedung'],
             'nama_kategori' => $r['nama_kategori'],

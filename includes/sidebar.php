@@ -55,9 +55,6 @@ function nav_active(string $target, string $current): string
             <a href="<?= e(base_url('pages/lapor_kerusakan.php')) ?>" class="sidebar-link <?= nav_active('lapor_kerusakan.php', $currentPage) ?>">
                 Lapor Kerusakan
             </a>
-            <a href="<?= e(base_url('pages/ulasan.php')) ?>" class="sidebar-link <?= nav_active('ulasan.php', $currentPage) ?>">
-                Ulasan Ruangan
-            </a>
         <?php endif; ?>
 
         <?php if (in_array($role, [ROLE_OPERATOR, ROLE_ADMIN], true)): ?>
@@ -86,13 +83,6 @@ function nav_active(string $target, string $current): string
             </a>
             <a href="<?= e(base_url('pages/admin_log.php')) ?>" class="sidebar-link <?= nav_active('admin_log.php', $currentPage) ?>">
                 Audit Log Aktivitas
-            </a>
-        <?php endif; ?>
-
-        <?php if ($role !== ROLE_PUBLIK): ?>
-            <div class="nav-section-label">Akun</div>
-            <a href="<?= e(base_url('pages/notifikasi.php')) ?>" class="sidebar-link <?= nav_active('notifikasi.php', $currentPage) ?>">
-                Notifikasi
             </a>
         <?php endif; ?>
     </nav>

@@ -230,15 +230,6 @@ require __DIR__ . '/includes/header.php';
                 <div class="meta-eyebrow">Ditampilkan</div>
                 <div class="meta-value" id="metaShownCount"><?= $totalRuang ?> Ruangan</div>
             </div>
-            <div class="meta-block">
-                <div class="meta-eyebrow">Keterangan Warna</div>
-                <div style="display: flex; flex-direction: column; gap: 7px; margin-top: 6px; font-size: 12px;">
-                    <span class="legend-item"><span class="legend-dot cell-available"></span> Kosong / Siap</span>
-                    <span class="legend-item"><span class="legend-dot cell-jadwal"></span> Kuliah Tetap</span>
-                    <span class="legend-item"><span class="legend-dot cell-booked"></span> Reservasi</span>
-                    <span class="legend-item"><span class="legend-dot cell-unavailable"></span> Maintenance</span>
-                </div>
-            </div>
         </aside>
     </div>
 </div>

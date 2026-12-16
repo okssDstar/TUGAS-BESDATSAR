@@ -19,11 +19,6 @@ $user = current_user();
 $role = current_role();
 $uid  = (int) $user['id_user'];
 
-// Hitung notifikasi belum dibaca untuk semua role non-publik
-$stmtNotif = $pdo->prepare('SELECT COUNT(*) FROM notifikasi WHERE id_user = :uid AND is_dibaca = 0');
-$stmtNotif->execute([':uid' => $uid]);
-$unreadNotif = (int) $stmtNotif->fetchColumn();
-
 // Siapkan metrik spesifik berdasarkan role
 $stats       = [];
 $recentRows  = [];
@@ -91,8 +86,7 @@ if ($role === ROLE_ADMIN) {
     $stats = [
         ['label' => 'Total Pengajuan Saya',   'value' => $myTotal, 'note' => 'Seluruh riwayat reservasi'],
         ['label' => 'Reservasi Disetujui',    'value' => $myApproved, 'note' => 'Siap digunakan sesuai jadwal'],
-        ['label' => 'Agenda Selesai',         'value' => $myDone, 'note' => 'Dapat diberikan ulasan'],
-        ['label' => 'Notifikasi Belum Dibaca','value' => $unreadNotif, 'note' => 'Pemberitahuan sistem terbaru'],
+        ['label' => 'Agenda Selesai',         'value' => $myDone, 'note' => 'Dapat diberikan ulasan di Riwayat Booking'],
     ];
 
     $stmtRecent = $pdo->prepare(
@@ -150,7 +144,7 @@ require __DIR__ . '/../includes/header.php';
             <h3 class="card-title">
                 <?= $role === ROLE_ADMIN ? 'Transaksi Reservasi Terbaru (Lintas Pengguna)' : 'Riwayat Pengajuan Reservasi Terakhir Anda' ?>
             </h3>
-            <a href="<?= e(base_url($role === ROLE_ADMIN ? 'pages/serah_kunci.php' : 'pages/riwayat_booking.php')) ?>" class="btn btn-outline btn-sm">
+            <a href="<?= e(base_url($role === ROLE_ADMIN ? 'pages/admin_operasional.php' : 'pages/riwayat_booking.php')) ?>" class="btn btn-outline btn-sm">
                 Lihat Semua
             </a>
         </div>

@@ -121,20 +121,6 @@ require __DIR__ . '/../includes/header.php';
                 </div>
             </div>
         </div>
-
-        <!-- Legenda Warna Status -->
-        <div class="seatmap-right-panel">
-            <div class="meta-block">
-                <div class="meta-eyebrow">Legenda Status</div>
-                <div style="display: flex; flex-direction: column; gap: 7px; margin-top: 8px; font-size: 12px;">
-                    <span class="legend-item"><span class="legend-dot cell-available"></span> Kosong / Tersedia</span>
-                    <span class="legend-item"><span class="legend-dot cell-selected"></span> Terpilih Anda</span>
-                    <span class="legend-item"><span class="legend-dot cell-jadwal"></span> Jadwal Kuliah Tetap</span>
-                    <span class="legend-item"><span class="legend-dot cell-booked"></span> Booking Disetujui</span>
-                    <span class="legend-item"><span class="legend-dot cell-unavailable"></span> Maintenance / Tutup</span>
-                </div>
-            </div>
-        </div>
     </aside>
 
     <!-- Kolom Utama: Matriks Ruangan & Slot Menurun (Zero Horizontal Scroll) -->
